@@ -49,9 +49,9 @@ void metaInitDisplay(MetaInitContext &ctx, Scene *scene, SDL_Window *window)
         sizeof(*particleGraphicPipeline->computeP));
 
     depthPrepassGraphicPipeline->computePipelineCount = 2;
-    depthPrepassGraphicPipeline->computeP = (ComputePipeline *)malloc(
-        sizeof(*depthPrepassGraphicPipeline->computeP)
-        * depthPrepassGraphicPipeline->computePipelineCount);
+    depthPrepassGraphicPipeline->computeP = (ComputePipeline *)calloc(
+        depthPrepassGraphicPipeline->computePipelineCount,
+        sizeof(*depthPrepassGraphicPipeline->computeP));
 
     // Clustered forward+ Phase 1: stub one compute slot on the light pipeline
     // for the lightCull pass (shader lands in Phase 2). Slot owns the cluster

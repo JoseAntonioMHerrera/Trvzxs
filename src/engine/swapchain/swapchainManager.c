@@ -251,6 +251,10 @@ void cleanupSwapChain(LogicalDevice* ld, DisplayManager* dm)
         vkDestroyImageView(ld->device, sc->gBuffer->imageView, NULL);
     if (sc->nBuffer && sc->nBuffer->imageView != VK_NULL_HANDLE)
         vkDestroyImageView(ld->device, sc->nBuffer->imageView, NULL);
+    if (sc->msaaColorRes && sc->msaaColorRes->imageView != VK_NULL_HANDLE)
+        vkDestroyImageView(ld->device, sc->msaaColorRes->imageView, NULL);
+    if (sc->msaaDepthRes && sc->msaaDepthRes->imageView != VK_NULL_HANDLE)
+        vkDestroyImageView(ld->device, sc->msaaDepthRes->imageView, NULL);
 
     // Enqueue VMA-managed swapchain images (MSAA, depth, gbuffer, normals)
     if (sc->msaaColorRes)

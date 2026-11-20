@@ -184,6 +184,16 @@ static void deferDestroyCommonImage(DeletionQueue* queue, CommonImage* img)
         deferDestroyImage(queue, img->image, img->allocation);
 }
 
+static void destroyShaderModule(VkDevice device, VkShaderModule** module)
+{
+    if (*module)
+    {
+        vkDestroyShaderModule(device, **module, NULL);
+        free(*module);
+        *module = NULL;
+    }
+}
+
 void cleanup(DeviceManager *dm, LogicalDevice *ld, DisplayManager *dispM, GraphicPipelineToSurface *gdp, VkDebugUtilsMessengerEXT *logCallback)
 {
     vkDeviceWaitIdle(dm->lDevice[dm->deviceIndex]->device);
@@ -234,8 +244,31 @@ void cleanup(DeviceManager *dm, LogicalDevice *ld, DisplayManager *dispM, Graphi
 
     vkDestroyCommandPool(ld->device, gdp->commandPool->graphicsCommandPool, NULL);
     vkDestroyCommandPool(ld->device, gdp->commandPool->transferCommandPool, NULL);
-    vkDestroyPipeline(ld->device, *gdp->pipeline, NULL);
-    vkDestroyPipelineLayout(ld->device, *gdp->pipelineLayout, NULL);
+    vkDestroyCommandPool(ld->device, gdp->commandPool->computeCommandPool, NULL);
+
+    for (uint32_t p = 0; p < dispM->graphicsPipelineLen; p++)
+    {
+        GraphicPipelineToSurface* pipeline = &dispM->graphicPipeline[p];
+        vkDestroyPipeline(ld->device, *pipeline->pipeline, NULL);
+        vkDestroyPipelineLayout(ld->device, *pipeline->pipelineLayout, NULL);
+        destroyShaderModule(ld->device, &pipeline->vertShader);
+        destroyShaderModule(ld->device, &pipeline->fragShader);
+
+        for (uint32_t c = 0; c < pipeline->computePipelineCount; c++)
+        {
+            ComputePipeline* cp = &pipeline->computeP[c];
+            if (cp->pipeline)
+                vkDestroyPipeline(ld->device, *cp->pipeline, NULL);
+            destroyShaderModule(ld->device, &cp->computeShader);
+        }
+    }
+
+    if (gdp->texture)
+    {
+        vkDestroyImageView(ld->device, gdp->texture->common->imageView, NULL);
+        vkDestroySampler(ld->device, gdp->texture->sampler, NULL);
+    }
+
     destroyFrameSync(&ld->frameSync, ld->device);
 
     // Flush all deferred deletions (both from the last 1-2 frames and the
