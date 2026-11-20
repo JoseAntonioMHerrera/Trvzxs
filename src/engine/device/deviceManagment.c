@@ -76,8 +76,15 @@ void initDeviceQueues(PhysicalDevice* const pd, LogicalDevice* const ld)
     // All of these are core in Vulkan 1.2 and supported on every Vulkan 1.3 GPU
     // the engine targets (Radeon 780M and up, GTX 1030+, Intel Xe+). No runtime
     // fallback: absence of these features is a hard device-select failure.
+    VkPhysicalDeviceVulkan13Features features13 = {
+        .sType                          = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
+        .shaderDemoteToHelperInvocation = VK_TRUE,
+    };
+
     VkPhysicalDeviceVulkan12Features features12 = {
         .sType                                           = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
+        .pNext                                           = &features13,
+        .hostQueryReset                                  = VK_TRUE,
         .timelineSemaphore                               = VK_TRUE,
         .descriptorIndexing                              = VK_TRUE,
         .runtimeDescriptorArray                          = VK_TRUE,

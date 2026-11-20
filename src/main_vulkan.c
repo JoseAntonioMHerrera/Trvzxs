@@ -434,17 +434,12 @@ void createInstance(VkInstance **instance, SDL_Window *window)
         VK_VALIDATION_FEATURE_ENABLE_BEST_PRACTICES_EXT,
         VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT,
     };
-    VkValidationFeatureDisableEXT disables[] = {
-        VK_VALIDATION_FEATURE_ENABLE_GPU_ASSISTED_EXT,
-        VK_VALIDATION_FEATURE_ENABLE_GPU_ASSISTED_RESERVE_BINDING_SLOT_EXT,
-
-    };
     VkValidationFeaturesEXT validationFeatures = {
         .sType = VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT,
         .enabledValidationFeatureCount = 2,
         .pEnabledValidationFeatures = enables,
-        .disabledValidationFeatureCount = 2, // Add this
-        .pDisabledValidationFeatures = disables,
+        .disabledValidationFeatureCount = 0,
+        .pDisabledValidationFeatures = NULL,
         .pNext = NULL,
     };
 

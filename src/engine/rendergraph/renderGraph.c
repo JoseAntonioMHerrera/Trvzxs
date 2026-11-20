@@ -41,6 +41,7 @@ void rgInit(RenderGraph* rg, VkDevice device, PhysicalDevice* pd, VmaAllocator a
         };
         VkResult qpResult = vkCreateQueryPool(device, &qpci, NULL, &rg->gpuTimestampPool);
         assert(qpResult == VK_SUCCESS);
+        vkResetQueryPool(device, rg->gpuTimestampPool, 0, rg->gpuTimestampQueryCount);
 
         rg->timestampPeriodNs = pd->gpuProperties.limits.timestampPeriod;
     }
