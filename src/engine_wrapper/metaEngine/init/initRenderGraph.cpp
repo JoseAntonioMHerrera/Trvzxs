@@ -268,7 +268,6 @@ void metaInitRenderGraph(MetaInitContext   &ctx,
     // Compile: topological sort + barrier generation + render pass creation
     rgCompile(renderGraph);
 
-    // Publish pass indices for Phase 2 (initPipelines)
     ctx.pDepthPrepass    = pDepthPrepass;
     ctx.pModels          = pModels;
     ctx.pLights          = pLights;

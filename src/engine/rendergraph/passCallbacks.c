@@ -38,7 +38,6 @@ void executeDepthPrepass(VkCommandBuffer cmd, const RGPass* pass, void* userData
     };
     vkCmdSetScissor(cmd, 0, 1, &scissor);
 
-    // A11 — bind bindless global set (0) + depth prepass per-pass set (1).
     VkDescriptorSet depthSets[2] = {depthGdp->bindlessGlobalSet, depthGdp->perPassSets[frame]};
     vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, *depthGdp->pipelineLayout,
                             0, 2, depthSets, 0, VK_NULL_HANDLE);
@@ -112,7 +111,6 @@ void executeModelPass(VkCommandBuffer cmd, const RGPass* pass, void* userData)
     };
     vkCmdSetScissor(cmd, 0, 1, &scissor);
 
-    // A11 — bind bindless global set (0) + model per-pass set (1).
     VkDescriptorSet modelSets[2] = {gdp->bindlessGlobalSet, gdp->perPassSets[frame]};
     vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, *gdp->pipelineLayout, 0, 2,
                             modelSets, 0, VK_NULL_HANDLE);
@@ -180,7 +178,6 @@ void executeLightPass(VkCommandBuffer cmd, const RGPass* pass, void* userData)
     };
     vkCmdSetScissor(cmd, 0, 1, &scissor);
 
-    // A11 — bind bindless global set (0) + light per-pass set (1).
     VkDescriptorSet lightSets[2] = {lp->bindlessGlobalSet, lp->perPassSets[frame]};
     vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, *lp->pipelineLayout, 0, 2,
                             lightSets, 0, VK_NULL_HANDLE);
@@ -237,7 +234,6 @@ void executeParticlePass(VkCommandBuffer cmd, const RGPass* pass, void* userData
     };
     vkCmdSetScissor(cmd, 0, 1, &scissor);
 
-    // A11 — bindless set 0 + particle-render per-pass set 1.
     VkDescriptorSet particleSets[2] = {pp->bindlessGlobalSet, pp->perPassSets[frame]};
     vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, *pp->pipelineLayout, 0, 2,
                             particleSets, 0, VK_NULL_HANDLE);
@@ -275,7 +271,6 @@ void executeParticleComputePass(VkCommandBuffer cmd, const RGPass* pass, void* u
     uint32_t                  frame    = data->dm->currentFrame;
 
     vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, *computeP->pipeline);
-    // A11 — compute uses its own pipeline layout (dedicated in initPipelines).
     VkDescriptorSet computeSets[2] = {computeP->bindlessGlobalSet, computeP->perPassSets[frame]};
     vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, *computeP->pipelineLayout, 0, 2,
                             computeSets, 0, 0);
@@ -297,10 +292,6 @@ void executeParticleComputePass(VkCommandBuffer cmd, const RGPass* pass, void* u
     VkBufferMemoryBarrier uboBarrier = {
         .sType         = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER,
         .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
-        // A11 — compute now binds this buffer as a UBO (set 1 binding 0) via
-        // the dedicated compute pipeline layout. UNIFORM_READ must be in the
-        // barrier explicitly; sync validation does not fold it under the
-        // generic SHADER_READ mask.
         .dstAccessMask = VK_ACCESS_UNIFORM_READ_BIT | VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
         .buffer        = *computeP->deviceBuffer->pUbo->uniformBuffers,
         .offset        = 0,

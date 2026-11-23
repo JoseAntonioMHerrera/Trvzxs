@@ -376,8 +376,6 @@ static void rgComputeBarriers(RenderGraph* rg)
                 pass->imageBarrierResourceIdx[pass->imageBarrierCount] = usage->resourceIndex;
                 pass->imageBarriers[pass->imageBarrierCount++]         = barrier;
 
-                // Cross-queue: pre-compute release barrier on the writer pass
-                // (not emitted yet — used in Step 6 multi-queue execution)
                 if (crossQueue && writerPass)
                 {
                     VkImageMemoryBarrier releaseBarrier = barrier;
@@ -701,7 +699,6 @@ void rgCompileSortAndBarriers(RenderGraph* rg)
 
 void rgCompile(RenderGraph* rg)
 {
-    // Step 1: Create transient image resources (not used in Phase 2 — all external)
     for (uint32_t r = 0; r < rg->resourceCount; r++)
     {
         RGResource* res = &rg->resources[r];
@@ -764,10 +761,8 @@ void rgCompile(RenderGraph* rg)
         vkCreateImageView(rg->device, &viewInfo, NULL, &res->imageView);
     }
 
-    // Step 2: Topological sort + barriers
     rgCompileSortAndBarriers(rg);
 
-    // Step 3: Create render passes and framebuffers for graphics passes
     for (uint32_t p = 0; p < rg->passCount; p++)
     {
         if (rg->passes[p].type == RG_PASS_GRAPHICS)

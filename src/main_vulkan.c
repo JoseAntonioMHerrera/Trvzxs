@@ -307,14 +307,6 @@ void cleanup(DeviceManager *dm, LogicalDevice *ld, DisplayManager *dispM, Graphi
     // Print VMA suballocation statistics before teardown.
     printVmaStats(ld);
 
-    // A11 — per-pipeline bindless resources (allocated in
-    // initBindlessRegistration). Destroy pools first (frees their sets),
-    // then free the owning malloc'd arrays. Must happen before
-    // perPassLayoutsDestroy because pools were allocated against those
-    // layouts.
-    //
-    // Transform-handle arrays: depth prepass shares model's array (same
-    // pointer); free model's once and null both refs.
     GraphicPipelineToSurface* modelGdp    = &dispM->graphicPipeline[0];
     GraphicPipelineToSurface* particleGdp = &dispM->graphicPipeline[1];
     GraphicPipelineToSurface* lightGdp    = &dispM->graphicPipeline[2];

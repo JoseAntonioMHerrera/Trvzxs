@@ -62,10 +62,6 @@ typedef struct GraphicPipelineToSurface
     // Per-frame globals UBO (binding 9): view, proj, viewProj, invViewProj, camera
     UniformBufferManager* pGlobalsUbo;
 
-    // A11 — Bindless wiring (populated by initBindlessRegistration, consumed by
-    // pipeline creation + draw recording). Layouts are non-owning references
-    // into LogicalDevice::bindless / perPassLayouts; this pipeline owns only
-    // its perPass pool + sets and its transform-handle array.
     VkDescriptorSetLayout bindlessGlobalLayout;   // set 0 layout handle
     VkDescriptorSet       bindlessGlobalSet;      // set 0 descriptor set (shared from BindlessSystem)
     VkDescriptorSetLayout bindlessPerPassLayout;  // set 1 layout handle (pass-specific)

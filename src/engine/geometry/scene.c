@@ -513,18 +513,6 @@ void fillSceneWithModelData(SCENE* scene, Model3D* pModel, uint32_t modelLen)
         model->localAABBRadius = 0.5f * sqrtf(dx * dx + dy * dy + dz * dz);
     }
 
-    // ---- LOD generation (runs once at scene load) ----
-    //
-    // For each model:
-    //   1. meshopt_optimizeVertexCache on LOD 0 (the full mesh, in place) to
-    //      improve vertex reuse in the existing draw path.
-    //   2. meshopt_simplify twice to produce LOD 1 (~30% of full indices) and
-    //      LOD 2 (~10%). Results appended to packedModelIndex after all LOD 0
-    //      ranges. Each LOD shares lod[0]'s vertex buffer in Phase 1 — the
-    //      index buffer is authoritative for which vertices each LOD uses.
-    //
-    // Position stream for simplify: MODEL_VERTEX's point is at offset 0, so
-    // &pPackedModelVertexLean[vertexOffset].point is a stride-32 float[3] stream.
     {
         Models3DManager* mm = &scene->modelsManager;
 

@@ -29,8 +29,8 @@ typedef struct LogicalDevice
     VmaAllocator    allocator;      // VMA suballocator — one per logical device, manages all GPU memory
     DeletionQueue   deletionQueue;  // Per-frame deferred destruction ring buffer
     FrameSync       frameSync;      // Timeline semaphores for multi-queue scheduling
-    BindlessSystem  bindless;       // A11 — global descriptor table (textures + storage buffers)
-    PerPassLayouts  perPassLayouts; // A11 — per-pass set-1 descriptor set layouts
+    BindlessSystem  bindless;
+    PerPassLayouts  perPassLayouts;
     DeviceExtensions gpuExtensionsEnabled; // Optional extensions enabled on this device (DeviceExtensionBits)
 } LogicalDevice;
 

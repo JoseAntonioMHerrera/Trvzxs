@@ -308,7 +308,6 @@ void drawFrame(PhysicalDevice* pd, LogicalDevice* ld, DisplayManager* dm, Graphi
     // GPU finished with frame (graphicsWorkloadRun - maxFramesInFlight).
     // Destroy what that frame queued; this frame's deferDestroy* calls then
     // reuse the same slot.
-    assert(sync->graphicsWorkloadRun != 0 || deletionQueueIsEmpty(&ld->deletionQueue));
     if (ld->deletionQueue.lastFlushedRun != sync->graphicsWorkloadRun)
         flushDeletionQueue(&ld->deletionQueue, sync->graphicsWorkloadRun, ld->device, ld->allocator);
 

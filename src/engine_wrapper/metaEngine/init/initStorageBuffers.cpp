@@ -45,9 +45,6 @@ void metaInitStorageBuffers(MetaInitContext &ctx)
         lightVolumeGraphicPipeline->deviceBuffer->ssbos,
         lightVolumeGraphicPipeline->commandPool);
 
-    // Clustered forward+ Phase 1: cluster AABB SSBOs on the lightCull compute stub.
-    // One buffer per frame-in-flight; rebuilt on swapchain recreate (see
-    // rebuildClusterAABBsOnResize in clusterGPU.c).
     ComputePipeline *lightCullCP = &lightVolumeGraphicPipeline->computeP[0];
     lightCullCP->deviceBuffer->ssbos =
         (SSBOBufferManager *)calloc(1, sizeof(*lightCullCP->deviceBuffer->ssbos));
@@ -57,9 +54,6 @@ void metaInitStorageBuffers(MetaInitContext &ctx)
     createClusterAABBSSBOs(pd, ld, ld->frameSync.maxFramesInFlight, lightCullCP->deviceBuffer->ssbos,
                            lightCullCP->commandPool, proj, 0.1f, 30000.0f);
 
-    // Clustered forward+ Phase 2: lightCull output ring (3 buffer types, each
-    // one SSBOBufferManager with a maxFrames-deep ring). Device-local, written
-    // per frame by the compute pass, zeroed (globalIndexCount only) at pass start.
     LightCullResources *lcr = (LightCullResources *)calloc(1, sizeof(LightCullResources));
     createLightIndexListSSBOs  (pd, ld, ld->frameSync.maxFramesInFlight, &lcr->lightIndexList);
     createLightGridSSBOs       (pd, ld, ld->frameSync.maxFramesInFlight, &lcr->lightGrid);

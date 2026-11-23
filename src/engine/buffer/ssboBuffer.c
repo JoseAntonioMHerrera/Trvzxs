@@ -163,9 +163,6 @@ int uploadClusterAABBs(LogicalDevice* ld, SSBOBufferManager* ssbos, CommandPools
     return 1;
 }
 
-// ---------------------------------------------------------------------------
-// Clustered forward+ Phase 2 output SSBOs (lightIndexList, lightGrid, globalIndexCount)
-// ---------------------------------------------------------------------------
 
 // Helper: allocate `ssbosLen` device-local SSBO buffers of `perFrameSize` bytes
 // each, storage + transfer_dst usage (transfer_dst so vkCmdFillBuffer can clear
@@ -212,8 +209,6 @@ int createGlobalIndexCountSSBOs(PhysicalDevice* pd, LogicalDevice* ld, uint32_t 
                                 SSBOBufferManager* ssbos)
 {
     (void) pd;
-    // Single uint32 per frame. Cleared to 0 by vkCmdFillBuffer at the start of
-    // each frame's lightCull compute pass (Phase 2d — render graph wiring).
     const VkDeviceSize perFrameSize = sizeof(uint32_t);
     allocDeviceLocalSSBORing(ld, ssbosLen, perFrameSize, ssbos);
     return 1;

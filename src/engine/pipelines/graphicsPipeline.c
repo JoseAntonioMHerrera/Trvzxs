@@ -298,9 +298,6 @@ void createModelsGraphicPipeline(GraphicPipelineToSurface* gdp, DisplayManager* 
                     .pNext             = VK_NULL_HANDLE,
     };
 
-    // A11 — bindless 2-set layout: set0 = global table, set1 = per-pass
-    // (frame globals UBO). Push constants carry per-draw texture + transform
-    // indices.
     VkDescriptorSetLayout setLayouts[2] = {
         gdp->bindlessGlobalLayout,
         gdp->bindlessPerPassLayout,
@@ -509,9 +506,6 @@ void createParticleGraphicPipeline(GraphicPipelineToSurface* gdp, DisplayManager
         .pNext             = VK_NULL_HANDLE,
     };
 
-    // A11 — bindless 2-set layout for particle render pass. Vert reads the
-    // current-frame particle SSBO via bindless set 0 + frame globals via
-    // set 1. Push constants carry the current SSBO slot.
     VkDescriptorSetLayout particleSetLayouts[2] = {
         gdp->bindlessGlobalLayout,
         gdp->bindlessPerPassLayout,
@@ -723,7 +717,6 @@ void createLightVolumeGraphicPipeline(GraphicPipelineToSurface* gdp, DisplayMana
         .pNext             = VK_NULL_HANDLE,
     };
 
-    // A11 — bindless 2-set layout for light pass.
     VkDescriptorSetLayout lightSetLayouts[2] = {
         gdp->bindlessGlobalLayout,
         gdp->bindlessPerPassLayout,
@@ -876,10 +869,6 @@ void createDepthPrepassGraphicsPipeline(GraphicPipelineToSurface* depthGdp, Disp
                                                          .pAttachments    = NULL,
                                                          .pNext           = VK_NULL_HANDLE};
 
-    // A11 — bindless 2-set layout, matching the model pipeline's layout so
-    // the shared transform SSBO + frame globals UBO can be reused across
-    // both passes. Push constants are declared on the vertex stage only; the
-    // depth prepass has no fragment stage.
     VkDescriptorSetLayout depthSetLayouts[2] = {
         depthGdp->bindlessGlobalLayout,
         depthGdp->bindlessPerPassLayout,

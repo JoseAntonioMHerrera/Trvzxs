@@ -35,10 +35,6 @@ int createClusterAABBSSBOs(PhysicalDevice* pd, LogicalDevice* ld, uint32_t ssbos
 int uploadClusterAABBs(LogicalDevice* ld, SSBOBufferManager* ssbos, CommandPools* commandPool,
                        mat4 proj, float nearZ, float farZ);
 
-// Clustered forward+ Phase 2 output SSBO creators. Each allocates `ssbosLen`
-// device-local VkBuffers sized for one frame-in-flight copy. No initial data
-// upload — contents are written each frame by lightCull.comp (globalIndexCount
-// is cleared via vkCmdFillBuffer at the start of the lightCull render graph pass).
 
 // lightIndexList: flat cluster-major array of light indices.
 // Per-frame size = CLUSTER_COUNT * MAX_LIGHTS_PER_CLUSTER * sizeof(uint32).

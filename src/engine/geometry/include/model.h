@@ -41,7 +41,7 @@ typedef struct Mesh3DManager
 
 typedef struct ModelLOD
 {
-    uint32_t vertexOffset;  // into Models3DManager.pPackedModelVertexLean — shared across LODs in Phase 1
+    uint32_t vertexOffset;
     uint32_t vertexCount;   // vertices referenced by this LOD (upper bound; unused entries tolerated)
     uint32_t indexOffset;   // into Models3DManager.packedModelIndex — unique per LOD
     uint32_t indexCount;    // triangle count × 3 for this LOD

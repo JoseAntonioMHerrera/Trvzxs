@@ -35,10 +35,6 @@ void metaInitPipelines(MetaInitContext &ctx, RenderGraph *renderGraph)
     particleGraphicPipeline->renderPass = &renderGraph->passes[ctx.pParticles].renderPass;
     createParticleGraphicPipeline(particleGraphicPipeline, dispM, &ld->device);
 
-    // A11 — compute pipeline gets its own dedicated layout: bindless set 0 +
-    // particleComputePass set 1 (delta time UBO) + COMPUTE-stage push
-    // constants. Cannot share with graphics because the push-constant stage
-    // mask and set-1 layouts differ.
     {
         ComputePipeline *cp = particleGraphicPipeline->computeP;
         VkDescriptorSetLayout computeSetLayouts[2] = {

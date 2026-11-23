@@ -310,9 +310,6 @@ void recreateSwapChain(PhysicalDevice* pd, LogicalDevice* ld, SDL_Window* window
     // Re-write G-buffer/normals descriptors (bindings 5/6) with new image views
     GraphicPipelineToSurface* gdp = ld->displayManager->graphicPipeline;
 
-    // A11 — bindless light per-pass set holds the G-buffer + normals samplers
-    // at bindings 1,2. After swapchain recreate the image views are fresh;
-    // rewrite both bindings across all in-flight frame sets.
     GraphicPipelineToSurface* lightGdp = &ld->displayManager->graphicPipeline[2];
     bindlessWriteLightPassGBufferSamplers(ld->device, ld->frameSync.maxFramesInFlight,
                                           lightGdp->perPassSets,

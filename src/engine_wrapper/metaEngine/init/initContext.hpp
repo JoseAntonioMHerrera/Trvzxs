@@ -24,10 +24,8 @@ extern "C"
 //   initPipelines             -> consumes pass indices, creates VkPipelines
 struct MetaInitContext
 {
-    // Phase 7 — initInstance
     DeviceManager *dm = nullptr;
 
-    // Phase 6 — initDisplay
     DisplayManager           *dispM                = nullptr;
     GraphicPipelineToSurface *gdp                  = nullptr; // models pipeline (slot 0)
     GraphicPipelineToSurface *particlePipeline     = nullptr; // slot 1
@@ -36,10 +34,8 @@ struct MetaInitContext
     PhysicalDevice           *pd                   = nullptr;
     LogicalDevice            *ld                   = nullptr;
 
-    // Phase 5 — initSwapchainResources
     GraphicSwapchain *dsm = nullptr;
 
-    // Phase 1 — initRenderGraph (consumed by Phase 2 — initPipelines)
     uint32_t pDepthPrepass   = 0;
     uint32_t pModels         = 0;
     uint32_t pLights         = 0;

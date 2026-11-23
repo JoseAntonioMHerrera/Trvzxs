@@ -324,11 +324,6 @@ void metaInitBindlessRegistration(MetaInitContext &ctx)
     cp->perPassPool           = particleComputePool;
     cp->perPassSets           = particleComputeSets;
 
-    // --- Clustered forward+: cluster AABB SSBOs on the lightCull compute stub ---
-    // Phase 1 only registers the AABB ring (input to the future lightCull.comp).
-    // Phase 2 will register lightIndexList / lightGrid / globalIndexCount here
-    // once those buffers exist. The lightCull compute pipeline is otherwise a
-    // stub — no pipeline handle, no dispatch, no perPass layout yet.
     ComputePipeline       *lightCullCP = &lightGdp->computeP[0];
     SSBOBufferManager     *clusterSsbos = lightCullCP->deviceBuffer->ssbos;
     const VkDeviceSize     clusterBufSize = sizeof(ClusterAABB) * CLUSTER_COUNT;
@@ -340,9 +335,6 @@ void metaInitBindlessRegistration(MetaInitContext &ctx)
     }
     lightCullCP->bindlessClusterAABBHandles = clusterHandles;
 
-    // Phase 2a: register the three lightCull output buffer rings. Each ring has
-    // maxFrames copies; register each as its own bindless slot. The compute
-    // pass selects the slot for the current frame via push constant / direct index.
     LightCullResources *lcr = (LightCullResources *)lightCullCP->lightCullResources;
     if (lcr != nullptr)
     {

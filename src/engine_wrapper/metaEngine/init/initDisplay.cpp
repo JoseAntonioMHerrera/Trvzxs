@@ -37,7 +37,6 @@ void metaInitDisplay(MetaInitContext &ctx, Scene *scene, SDL_Window *window)
     lightVolumeGraphicPipeline->scene   = sceneCStruct;
     depthPrepassGraphicPipeline->scene  = sceneCStruct;
 
-    // Shared swapchain struct — allocated here, populated by Phase 5.
     gdp->swapchain = (GraphicSwapchain *)malloc(sizeof(*gdp->swapchain));
 
     // Per-pipeline compute pipeline slots
@@ -53,9 +52,6 @@ void metaInitDisplay(MetaInitContext &ctx, Scene *scene, SDL_Window *window)
         depthPrepassGraphicPipeline->computePipelineCount,
         sizeof(*depthPrepassGraphicPipeline->computeP));
 
-    // Clustered forward+ Phase 1: stub one compute slot on the light pipeline
-    // for the lightCull pass (shader lands in Phase 2). Slot owns the cluster
-    // AABB SSBOs for now; lightIndexList/lightGrid will join here in Phase 2.
     lightVolumeGraphicPipeline->computePipelineCount = 1;
     lightVolumeGraphicPipeline->computeP = (ComputePipeline *)calloc(
         lightVolumeGraphicPipeline->computePipelineCount,
@@ -88,7 +84,6 @@ void metaInitDisplay(MetaInitContext &ctx, Scene *scene, SDL_Window *window)
             1, sizeof(*lightVolumeGraphicPipeline->computeP[compIndex].deviceBuffer));
     }
 
-    // Per-pipeline CommandPools slots (actual pools are created in Phase 5)
     gdp->commandPool                         = (CommandPools *)malloc(sizeof(*gdp->commandPool));
     particleGraphicPipeline->commandPool     = (CommandPools *)malloc(sizeof(*particleGraphicPipeline->commandPool));
     lightVolumeGraphicPipeline->commandPool  = (CommandPools *)malloc(sizeof(*lightVolumeGraphicPipeline->commandPool));

@@ -14,12 +14,14 @@
 #include "initTextures.hpp"
 #include "initUniformBuffers.hpp"
 
+#include <cassert>
 #include <cstdlib>
 
 extern "C"
 {
 #include "main_vulkan.h"
 #include "clusterGPU.h"
+#include "deletionQueue.h"
 }
 
 void MetaEngine::initVkInstance(SDL_Window *window)
@@ -36,19 +38,19 @@ void MetaEngine::bulkInitVulkanWithScene(SDL_Window *window, Scene *scene)
     MetaInitContext _initCtx{};
     _initCtx.dm = this->deviceManager.getStruct();
     metaInitInstance(_initCtx, window);
-    metaInitDeviceFeatures(_initCtx); // A11 bindless hook (no-op today)
+    metaInitDeviceFeatures(_initCtx);
 
     metaInitDisplay(_initCtx, scene, window);
     this->scene.setScene(scene->getScene());
 
     metaInitSwapchainResources(_initCtx, window);
-    metaInitBindless(_initCtx); // A11 — needs ctx.ld/ctx.pd populated by swapchain init
+    metaInitBindless(_initCtx);
 
     metaInitTextures(_initCtx);
     metaInitUniformBuffers(_initCtx);
     metaInitStorageBuffers(_initCtx);
     metaInitGeometryBuffers(_initCtx);
-    metaInitBindlessRegistration(_initCtx); // A11 — register texture+SSBOs, alloc per-pass sets
+    metaInitBindlessRegistration(_initCtx);
 
     metaInitRenderGraph(_initCtx,
                         &this->renderGraph,
@@ -63,6 +65,8 @@ void MetaEngine::bulkInitVulkanWithScene(SDL_Window *window, Scene *scene)
         MetaObject<DisplayManager, void (*)(DisplayManager *)>(
             _initCtx.dispM, freeDisplayManager);
     this->scene.addCamera3D(scene->getCamera3D());
+
+    assert(deletionQueueIsEmpty(&_initCtx.ld->deletionQueue));
 }
 
 void MetaEngine::metaCleanup()
